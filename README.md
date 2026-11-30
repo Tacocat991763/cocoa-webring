@@ -1,1 +1,2 @@
-# cocoa-webring
+# Cocoa Webring
+A webring for Hack Club Cocoa!
