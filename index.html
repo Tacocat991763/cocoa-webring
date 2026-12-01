@@ -42,6 +42,28 @@
         location.replace(members[target].url);
       });
     </script>
+    <style>
+      .webring-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  background-color: #fcf2be;
+  width: 150px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.webring-container a,
+.webring-container img {
+  display: block;
+}
+
+.webring-container a:last-child {
+  margin-top: -50px;
+  margin-bottom: -40px;
+}
+    </style>
   </head>
   <body>
     <h1>Cocoa Webring</h1>
@@ -54,18 +76,42 @@
     title: "website-name-here"
   },</code></pre>
     <p>Then submit a PR to this repo. Once I approve it, add this code to your website somewhere visible:</p>
-    <pre><code>&lt;div&gt;
-    &lt;a href="https://tacocat991763.github.io/cocoa-webring/"&gt;&lt;b&gt;Cocoa Webring&lt;/b&gt;&lt;/a&gt;&lt;br /&gt;
-    &lt;a href="https://tacocat991763.github.io/cocoa-webring/?action=previous"&gt;previous&lt;/a&gt;
-    &lt;a href="https://tacocat991763.github.io/cocoa-webring/?action=random"&gt;random&lt;/a&gt;
-    &lt;a href="https://tacocat991763.github.io/cocoa-webring/?action=next"&gt;next&lt;/a&gt;
+    <pre><code>&lt;div class="webring-container"&gt;
+  &lt;a href="https://tacocat991763.github.io/cocoa-webring/?action=previous"&gt;&lt;img src="https://cdn.hackclub.com/01a2329b-f2dd-76fe-a203-88c09a8315a4/LeftArrow.png" alt="previous" width="40"&gt;&lt;/a&gt;
+  &lt;a href="https://tacocat991763.github.io/cocoa-webring/"&gt;&lt;img src="https://cdn.hackclub.com/01a2329b-f044-7d05-93c4-4078a2d06e4a/image.png" alt="Cocoa Webring" width="70"&gt;&lt;/a&gt;
+  &lt;a href="https://tacocat991763.github.io/cocoa-webring/?action=next"&gt;&lt;img src="https://cdn.hackclub.com/01a2329b-f47b-7c4c-885d-98ff039b3e41/RightArrow.png" alt="next" width="40"&gt;&lt;/a&gt;
+  &lt;a href="https://tacocat991763.github.io/cocoa-webring/?action=random"&gt;&lt;img src="https://cdn.hackclub.com/01a2329b-f12c-7567-ba8b-ed4cef5a92a3/random.png" alt="random" width="100"&gt;&lt;/a&gt;
 &lt;/div&gt;</code></pre>
+    <p>And add this code to your website's &lt;style&gt; tag:</p>
+    <pre><code>
+.webring-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  background-color: #fcf2be;
+  width: 150px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.webring-container a,
+.webring-container img {
+  display: block;
+}
+
+.webring-container a:last-child {
+  margin-top: -50px;
+  margin-bottom: -40px;
+}
+</code></pre>
     <p>Happy coding!</p>
-    <div>
-      <a href="https://tacocat991763.github.io/cocoa-webring/"><b>Cocoa Webring</b></a><br />
-      <a href="https://tacocat991763.github.io/cocoa-webring/?action=previous">previous</a>
-      <a href="https://tacocat991763.github.io/cocoa-webring/?action=random">random</a>
-      <a href="https://tacocat991763.github.io/cocoa-webring/?action=next">next</a>
-    </div>
+    <div class="webring-container">
+  <a href="https://tacocat991763.github.io/cocoa-webring/?action=previous"><img src="https://cdn.hackclub.com/01a2329b-f2dd-76fe-a203-88c09a8315a4/LeftArrow.png" alt="previous" width="40"></a>
+  <a href="https://tacocat991763.github.io/cocoa-webring/"><img src="https://cdn.hackclub.com/01a2329b-f044-7d05-93c4-4078a2d06e4a/image.png" alt="Cocoa Webring" width="70"></a>
+  <a href="https://tacocat991763.github.io/cocoa-webring/?action=next"><img src="https://cdn.hackclub.com/01a2329b-f47b-7c4c-885d-98ff039b3e41/RightArrow.png" alt="next" width="40"></a>
+  <a href="https://tacocat991763.github.io/cocoa-webring/?action=random"><img src="https://cdn.hackclub.com/01a2329b-f12c-7567-ba8b-ed4cef5a92a3/random.png" alt="random" width="100"></a>
+</div>
+
   </body>
 </html>
