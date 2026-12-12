@@ -1,0 +1,497 @@
+---
+/*
+  ┌────────────────────────────────────────────────────────────────────────────────┐
+  │ COCOA EVENT PAGE TEMPLATE                                                      │
+  │                                                                                │
+  │ Copy this whole folder to make a page for your city's Cocoa event. Rename the  │
+  │ copy after your city, lowercase, keeping index.astro inside it, e.g.           │
+  │ src/pages/toronto/index.astro  →  cocoa.hackclub.com/toronto                   │
+  │                                                                                │
+  │ Keep it one folder deep: the imports below reach up two levels (../../), so a  │
+  │ file left at src/pages/toronto.astro won't resolve them.                       │
+  │                                                                                │
+  │                                                                                │
+  │ This folder itself renders at /template so you can preview the look. Delete it │
+  │ from your copy — it's only the starting point.                                 │
+  └────────────────────────────────────────────────────────────────────────────────┘
+*/
+
+import { Image } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import Card from "../../components/Card.astro";
+import Outline from "../../components/Outline.astro";
+import Footer from "../../components/Footer.astro";
+import SiteBackground from "../../components/SiteBackground.astro";
+import WobblyImage from "../../components/WobblyImage.astro";
+import DrawnArrow from "../../components/DrawnArrow.astro";
+import WebRing from "./WebRing.astro";
+import SignupButton from "../../components/SignupButton.astro";
+import SignupSoonModal from "../../components/SignupSoonModal.astro";
+import { cubic, polyline } from "../../lib/wobble";
+import hcwebring from "./hcwebring.png"
+import hackerwr from "./hackerwr.png"
+// ▶ TODO (optional): logo.png in this folder is the standard Cocoa logo. Leave it as
+//   it is unless your event has its own version — if it does, overwrite logo.png,
+//   keeping it in your own folder. A transparent PNG, roughly 3:1, looks best.
+//   If your logo reads differently, update its alt text where it's used below.
+import logo from "./logo.png";
+
+// ▶ TODO: replace venue.jpg in this folder with a real photo of your venue (or one
+//   from https://photos.hackclub.com). Keep it in your own folder alongside this file
+//   — overwrite venue.jpg, or add your own and point the import below at it with a
+//   "./" path. Crop to 4:3 at ~1200px wide. Astro optimises it either way.
+//   See DESIGN.md → "The hand-drawn look" for photo sizing.
+import venuePhoto from "./venue.jpg";
+
+// Past Hack Club events shown lower down — the same three as the main site. These are
+// shared across every city, so leave them as-is.
+import scrapyard from "../../assets/scrapyard.png";
+import daydream from "../../assets/daydream.jpg";
+import campfire from "../../assets/campfire.jpg";
+
+// Prerendered: a city page is static, so it's built once instead of on every request.
+export const prerender = true;
+
+
+// ───────────────────────────────────────────────────────────────────────────
+//  EDIT EVERYTHING BELOW.  This is your event's content; the page reads from it.
+// ───────────────────────────────────────────────────────────────────────────
+const event = {
+  // ▶ TODO: your city. Shown in the title, hero and browser tab.
+  city: "Web Ring",
+
+  // ▶ TODO: the date(s) of your event. Keep the format consistent with the main site.
+  date: "Jan 16th–17th, 2027",
+
+  // ▶ TODO: the hours on the day, e.g. "10:00 AM – 6:00 PM".
+  time: "[Start time] – [End time]",
+
+  // The sign-up link is shared across every event page — set once in
+  // src/lib/site.ts (signupUrl), not here. Whether the buttons are live or
+  // greyed out with an "opening soon" popup is the signupsOpen switch in
+  // src/lib/flags.ts.
+
+  // ▶ TODO: the venue. Leave `mapsUrl` as a Google Maps link so "Get directions" works.
+  venue: {
+    name: "[Venue name]",
+    address: "[Street address, City, Region]",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=REPLACE-ME",
+  },
+
+  // ▶ TODO: a one-line welcome for your city. Keep it warm and cosy.
+  intro:
+    "What is a Web Ring? A Web Ring is a concept that was popular in the 90's and 2000's. They are a fun way to visit linked websites. (In this case, all sites made by cocoa participants)",
+
+  // ▶ TODO: your day's schedule. Add or remove rows freely.
+  schedule: [
+    {
+      time: "Step 1",
+      activity:
+        'Fork the <a href="https://github.com" target="_blank" rel="noopener noreferrer">Cocoa Webring repo</a> and add your site right above the closing bracket in <code>members.js</code>:',
+      code: `{
+  url: "https://my-cocoa-site.example",
+  title: "My Cocoa Site"
+},`,
+    },
+    {
+      time: "Step 2",
+      activity:
+        "Open a pull request so your site gets added to the ring.",
+    },
+    {
+      time: "Step 3",
+      activity:
+        "Once merged, paste the widget HTML from the repo README onto your site (and point the links to this page's URL):",
+      code: `<div class="webring-container">
+  <a href="RING_URL?action=previous"><img src="LEFT_ARROW_URL" alt="previous" width="40" /></a>
+  <a href="RING_URL"><img src="LOGO_URL" alt="Cocoa Webring" width="70" /></a>
+  <a href="RING_URL?action=next"><img src="RIGHT_ARROW_URL" alt="next" width="40" /></a>
+  <a href="RING_URL?action=random"><img src="RANDOM_URL" alt="random" width="100" /></a>
+</div>`,
+    },
+    {
+      time: "Step 4",
+      activity:
+        "Add the matching flex layout rules to your stylesheet:",
+      code: `.webring-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+}`,
+    },
+  ],
+
+
+
+  // ▶ TODO: your organizing team. Replace photos/names/roles. Add as many as you like.
+  // ▶ TODO (optional): questions specific to YOUR event. General Cocoa questions are
+  //   already answered on the main site, which this links to. Answers are trusted HTML,
+  //   so you can include <a href="…">links</a>. Remove any you don't need.
+  faqs: [
+    {
+      question: "How Do I Join?",
+      answer:
+        'See the instructions above to add the code to your site! If you need help, ask an Org at your event, or reach out in #cocoa-webring on Slack.',
+    },
+    {
+      question: "But I want to see other sites",
+      answer: "Perfect! You can click the buttons at the top of the site to move between the sites of other members in the ring!",
+    },
+  ],
+};
+
+// Nav: local sections on this page, plus a link back to the main Cocoa site.
+const navLinks = [
+  { label: "Info", href: "#about" },
+  { label: "Join", href: "#instructions" },
+  { label: "Members", href: "#members" },
+  { label: "FAQ", href: "#faq" },
+];
+
+// Past Hack Club events, same as the main site's "past events" row. Shared across every
+// city, so you don't normally touch this.
+const pastEvents = [
+  {
+    name: "Hack Club Web Ring",
+    href: "https://webring.hackclub.com",
+    text: "A Hack Club ran webring with other Hack Cluber's sites!",
+    photo: hcwebring,
+  },
+  {
+    name: "Hacker Webring",
+    href: "https://ring.acab.dev/",
+    text: "A Webring connecting sites from hackers, creators, and artists!",
+    photo: hackerwr,
+  },
+  {
+    name: "Campfire",
+    href: "https://campfire.hackclub.com",
+    text: "Our largest game yet! 10k teens, 1 weekend, making games at the same time!",
+    photo: campfire,
+    alt: "Teens holding up their new tote bags around a busy table of laptops at Campfire Belgrade",
+  },
+];
+
+// Hand-drawn arrow pointing at the past-events heading (a curved line plus a head).
+const eventsArrow = [cubic([315, 50], [260, -5], [60, -10], [30, 170]), polyline([6, 150], [30, 176], [52, 148])];
+
+// Hand-drawn arrow curving down-right from the "find an event near you" label into the map.
+const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264, 45], [292, 48], [285, 75])];
+
+// Seeds for this page's wobbly outlines/frames use the 700 block, so they stay unique.
+---
+
+<Layout title={`Cocoa ${event.city}`} description={`Build your first personal website at Cocoa ${event.city}, ${event.date}.`}>
+  <SiteBackground>
+    {/* ───────────────────────── HERO ───────────────────────── */}
+    <div class="mx-auto flex min-h-svh max-w-page flex-col gap-[6vh] px-gutter py-[4vh]">
+      <header class="flex flex-col-reverse items-center gap-[3vh] lg:flex-row lg:items-start lg:justify-between">
+        <h1 class="w-4/5 max-w-sm lg:mt-[5vh] lg:w-[min(calc(31*var(--page-vw)),63vh)] lg:max-w-none">
+          {/* Logo links back to the main Cocoa site */}
+          <a href="https://cocoa.hackclub.com">
+            <Image src={logo} alt="Hack Club Cocoa" loading="eager" fetchpriority="high" class="h-auto w-full" />
+          </a>
+        </h1>
+
+        {/* The links sit centred on the painted cloud: from lg the list is exactly as wide as
+            the cloud and ends where it does (hence the negative margin, which cancels the
+            page gutter), and it drops to the cloud's middle. See --cloud-* in global.css. */}
+        <nav>
+          <ul class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)]">
+            {
+              navLinks.map(({ label, href }) => (
+                <li>
+                  <a href={href} class="transition-colors hover:text-chocolate-700">
+                    {label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </header>
+
+      <main class="flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left">
+        <section class="flex flex-col items-center gap-[4vh] lg:items-start">
+          <h2 class="max-w-[20ch] font-display text-hero leading-tight text-balance">
+            Explore the sites from Cocoa!
+          </h2>
+
+          {/* Date + location line, with the hero star, matching the main site */}
+          <p class="flex flex-wrap items-center justify-center gap-x-[0.75em] gap-y-1 text-hero-sub font-medium text-chocolate-500 lg:justify-start">
+            <span>Cocoa Webring</span>
+          </p>
+
+          <a href="#instructions" class="btn btn-primary text-cta font-semibold">Join In!</a>
+        </section>
+
+        <figure id="map" class="relative w-full max-w-md lg:w-[min(calc(27*var(--page-vw)),55vh)] lg:max-w-none lg:shrink-0">
+          {/* "Surf the Ring!" label + a hand-drawn arrow curving into the map.
+              Hidden below lg, like the site's other arrows (see DESIGN.md). */}
+          <div class="absolute right-full bottom-[18%] mr-[3%] hidden w-[66%] text-chocolate-500 lg:block">
+            <p class="-rotate-[6deg] text-center font-display text-[clamp(1rem,calc(1.5*var(--page-vw)),1.875rem)] leading-tight">
+              Surf the Ring!
+            </p>
+            <DrawnArrow
+              lines={mapArrow}
+              strokeWidth={5}
+              seed={712}
+              width={300}
+              height={120}
+              class="mt-[0.4em] w-full"
+            />
+          </div>
+
+          {/* A map of every Cocoa event, so attendees can find the one nearest them.
+              Pins load from /api/map-pins.json, same as the main site. */}
+          <WebRing class="w-full" />
+              
+        </figure>
+      </main>
+    </div>
+
+    {/* ───────────────────────── ABOUT ───────────────────────── */}
+    <section id="about" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <div class="mx-auto flex max-w-2xl flex-col items-center gap-[6vh] lg:max-w-none lg:flex-row lg:items-center lg:justify-between lg:gap-[4cqw]">
+        <div class="flex w-full flex-col gap-[6vh] lg:w-[54%] lg:gap-[5cqw]">
+          <Card data-reveal>
+            <h2 class="mb-[0.75em] font-display text-card-title leading-tight">What's Cocoa?</h2>
+            <p class="text-card-body leading-snug">
+              Cocoa is a free, beginner-friendly website jam by Hack Club. In one cosy day you'll build
+              and publish your very own personal website — your customisable corner of the internet —
+              with workshops, mentors, snacks and new friends.
+            </p>
+          </Card>
+
+          <Card data-reveal>
+            <h2 class="mb-[0.75em] font-display text-card-title leading-tight">Cocoa {event.city}</h2>
+            <p class="text-card-body leading-snug">{event.intro}</p>
+          </Card>
+        </div>
+
+        {/* ▶ TODO: swap for a photo that fits your city. */}
+        <WobblyImage
+          src={venuePhoto}
+          alt="Two teens leaning over a laptop together at a busy table of snacks and drinks, with more people working in the bright room behind them"
+          frameWidth={400}
+          radius={30}
+          strokeWidth={6}
+          seed={720}
+          class="w-full max-w-md lg:w-[39%] lg:max-w-none photo-tilt-right"
+          data-reveal
+        />
+      </div>
+    </section>
+
+    
+
+    {/* ───────────────────────── Instructions ───────────────────────── */}
+    <section id="instructions" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <Card class="mx-auto w-full max-w-2xl text-center lg:w-[46%] lg:max-w-none" data-reveal>
+        <h2 class="font-display text-card-heading leading-tight">How to Join</h2>
+      </Card>
+
+      <ul class="mx-auto mt-[6vh] flex max-w-2xl flex-col gap-[clamp(1rem,2cqw,2rem)] lg:mt-[4cqw] lg:w-[70%] lg:max-w-none">
+        {
+          event.schedule.map(({ time, activity, code }) => (
+            <li
+              class="relative isolate flex flex-col gap-[0.5em] px-[clamp(1.25rem,2cqw,2.5rem)] py-[clamp(1rem,1.8cqw,2rem)] text-white sm:flex-row sm:items-baseline sm:gap-[1.5em]"
+              data-reveal
+            >
+              <Outline class="[rx:clamp(1rem,1.5cqw,1.75rem)] [stroke-width:clamp(5px,0.4cqw,8px)]" />
+              <span class="shrink-0 font-display text-card-title leading-tight sm:w-[6em]">{time}</span>
+              <div class="min-w-0 flex-1 space-y-3">
+                <p
+                  class="text-card-body leading-snug [&_a]:underline [&_a:hover]:text-pastel-blue-300 [&_code]:rounded [&_code]:bg-black/25 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[0.9em]"
+                  set:html={activity}
+                />
+                {code && (
+                  <pre class="overflow-x-auto rounded-xl bg-black/30 p-3 text-left font-mono text-xs leading-relaxed text-pastel-blue-300 sm:text-sm">
+                    <code>{code}</code>
+                  </pre>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {/* ───────────────────────── Members ───────────────────────── */}
+    <section id="members" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <Card class="mx-auto w-full max-w-2xl text-center lg:w-[46%] lg:max-w-none" data-reveal>
+        <h2 class="font-display text-card-heading leading-tight">Members</h2>
+      </Card>
+
+      <ul
+        id="members-list"
+        class="mx-auto mt-[6vh] grid max-w-2xl grid-cols-1 gap-[clamp(1rem,2cqw,1.5rem)] sm:grid-cols-2 lg:mt-[4cqw] lg:w-[70%] lg:max-w-none"
+      >
+        <li class="col-span-full text-center text-card-body text-chocolate-500">
+          Loading members...
+        </li>
+      </ul>
+    </section>
+
+    {/* ───────────────────────── PAST EVENTS ─────────────────────────
+        The same three past events as the main Cocoa site, in the same card layout. */}
+    <section id="past-events" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <div class="mx-auto flex max-w-2xl items-start justify-end lg:max-w-none">
+        <DrawnArrow
+          lines={eventsArrow}
+          strokeWidth={6}
+          seed={740}
+          width={320}
+          height={190}
+          class="mt-[3cqw] mr-[3cqw] hidden w-[18%] text-chocolate-700 lg:block"
+        />
+
+        <Card class="w-full lg:w-[64%]" data-reveal>
+          <h2 class="font-display text-card-heading leading-snug">
+            Check out some other Web Rings to learn more!
+          </h2>
+        </Card>
+      </div>
+
+      <ul class="mx-auto mt-[6vh] grid max-w-md grid-cols-1 gap-[4vh] md:max-w-none md:grid-cols-3 md:gap-[3.5cqw] lg:mt-[4cqw] lg:w-[88%]">
+        {
+          pastEvents.map(({ name, href, text, photo, alt }, i) => (
+            <li data-reveal>
+              <a
+                href={href}
+                class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+              >
+                <Card class="flex h-full flex-col items-center gap-[0.9em] text-center text-card-body">
+                  <h3 class="font-display text-card-heading leading-tight">{name}</h3>
+                  <WobblyImage
+                    src={photo}
+                    alt={alt}
+                    frameWidth={374}
+                    radius={30}
+                    strokeWidth={6}
+                    seed={745 + i}
+                    class="w-[85%]"
+                  />
+                  <p class="leading-snug">{text}</p>
+                </Card>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {/* ───────────────────────── FAQ ───────────────────────── */}
+    <section id="faq" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <Card class="mx-auto w-full max-w-2xl text-center lg:w-[40%] lg:max-w-none" data-reveal>
+        <h2 class="font-display text-card-heading leading-tight">Questions?</h2>
+      </Card>
+
+      {/* Collapse accordion — same pattern as the main site's FAQ. Sharing name="faq"
+          means opening one closes the others. The Outline sits outside the <details>. */}
+      <div class="mx-auto mt-[6vh] flex max-w-2xl flex-col gap-[clamp(1rem,2cqw,2rem)] lg:mt-[5cqw] lg:w-[70%] lg:max-w-none">
+        {
+          event.faqs.map(({ question, answer }) => (
+            <div class="relative isolate text-card-body text-white" data-reveal>
+              <Outline class="[rx:clamp(1rem,1.5cqw,1.75rem)] [stroke-width:clamp(5px,0.4cqw,8px)]" />
+              <details name="faq" class="group collapse rounded-[clamp(1rem,1.5cqw,1.75rem)]">
+                <summary class="collapse-title flex list-none items-center justify-between gap-[1em] px-[clamp(1rem,1.6cqw,2rem)] py-[clamp(0.75rem,1.5cqw,1.75rem)] leading-snug focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                  <span class="font-semibold">{question}</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="size-[1em] shrink-0 transition-transform duration-300 ease-bounce group-open:rotate-180"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 5H21L12 20Z" />
+                  </svg>
+                </summary>
+                <p
+                  class="collapse-content motion-safe:group-open:animate-answer-in px-[clamp(1rem,1.6cqw,2rem)] pb-[clamp(0.75rem,1.5cqw,1.75rem)] leading-snug [&_a]:link [&_a:hover]:text-pastel-blue-300"
+                  set:html={answer}
+                />
+              </details>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </SiteBackground>
+
+
+  <Footer />
+
+  <Footer />
+
+    <Footer />
+
+    <Footer />
+
+  <script is:inline>
+    async function initWebring() {
+      const list = document.getElementById("members-list");
+
+      try {
+        const res = await fetch(
+          "https://raw.githubusercontent.com/Tacocat991763/cocoa-webring/refs/heads/main/members.js"
+        );
+        const code = await res.text();
+
+        // Extract the `members` array from members.js
+        const members = new Function(`${code}; return members;`)();
+
+        if (!Array.isArray(members)) return;
+
+        // 1. Render each member into #members-list
+        if (list) {
+          list.innerHTML = "";
+          for (const m of members) {
+            const li = document.createElement("li");
+            li.className =
+              "rounded-[clamp(1rem,1.5cqw,1.75rem)] bg-chocolate-700 px-[clamp(1.25rem,2cqw,2rem)] py-[clamp(0.9rem,1.5cqw,1.5rem)] text-white transition-transform duration-200 hover:scale-[1.01]";
+            li.innerHTML = `
+              <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-3 font-display text-card-title leading-tight">
+                <span class="truncate">${m.title}</span>
+                <span aria-hidden="true" class="shrink-0">→</span>
+              </a>
+            `;
+            list.appendChild(li);
+          }
+        }
+
+        // 2. Handle ?action=next / previous / random redirects
+        const action = new URLSearchParams(location.search).get("action");
+        if (!action || members.length === 0) return;
+
+        const from = document.referrer ? new URL(document.referrer).hostname : "";
+        const i = members.findIndex((m) => from && new URL(m.url).hostname === from);
+
+        let target;
+        if (i === -1) {
+          target = Math.floor(Math.random() * members.length);
+        } else if (action === "next") {
+          target = (i + 1) % members.length;
+        } else if (action === "previous") {
+          target = (i - 1 + members.length) % members.length;
+        } else {
+          target = i;
+          if (members.length > 1) {
+            while (target === i) target = Math.floor(Math.random() * members.length);
+          }
+        }
+        location.replace(members[target].url);
+      } catch (err) {
+        if (list) {
+          list.innerHTML = `<li class="col-span-full text-center text-card-body text-chocolate-500">Could not load members.</li>`;
+        }
+      }
+    }
+
+    initWebring();
+  </script>
+</Layout>

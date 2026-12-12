@@ -1,0 +1,601 @@
+---
+import { Image } from "astro:assets";
+import Layout from "../layouts/Layout.astro";
+import Card from "../components/Card.astro";
+import Outline from "../components/Outline.astro";
+import Footer from "../components/Footer.astro";
+import SiteBackground from "../components/SiteBackground.astro";
+import WobblyImage from "../components/WobblyImage.astro";
+import DrawnArrow from "../components/DrawnArrow.astro";
+import { cubic, polyline } from "../lib/wobble";
+import EventMap from "../components/EventMap.astro";
+import logo from "../assets/cocoa_logo_1.png";
+// Photos from photos.hackclub.com, cropped to 4:3 (events to their cards' shape)
+import photoLaptopTrio from "../assets/photo-laptop-trio.jpg";
+import photoLaptopFriends from "../assets/photo-laptop-friends.jpg";
+import photoTableChat from "../assets/photo-table-chat.jpg";
+import photoCodingGroup from "../assets/photo-coding-group.jpg";
+import photoWhiteboardWorkshop from "../assets/photo-whiteboard-workshop.jpg";
+import photoBuildingGroup from "../assets/photo-building-group.jpg";
+// TODO: photos.hackclub.com has no public Scrapyard photos yet, so this one is the original
+import scrapyard from "../assets/scrapyard.png";
+import daydream from "../assets/daydream.jpg";
+import campfire from "../assets/campfire.jpg";
+import SiteWindow from "../components/SiteWindow.astro";
+// Personal websites by Hack Clubbers, screenshotted and centred at 16:10
+import orpheusSticker from "../assets/new_assets/orpheus-sticker.png";
+import siteSpwrench from "../assets/site-bowl.png";
+import sitePartavocado from "../assets/site-partavocado.png";
+import siteHex4 from "../assets/site-neven.png";
+
+// The only static route; everything else renders on the server (see astro.config.mjs)
+export const prerender = true;
+
+// Hand-drawn arrows: a curved line plus a head for each, drawn in that order
+const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264, 45], [292, 48], [285, 75])];
+const stepsArrow = [cubic([8, 30], [60, -8], [190, 10], [172, 188]), polyline([150, 168], [172, 190], [196, 176])];
+const showcaseArrow = [cubic([10, 30], [150, -10], [260, 40], [240, 168]), polyline([216, 146], [240, 172], [264, 146])];
+const eventsArrow = [cubic([315, 50], [260, -5], [60, -10], [30, 170]), polyline([6, 150], [30, 176], [52, 148])];
+
+const navLinks = [
+  { label: "About", href: "#about" },
+  { label: "Host an event", href: "#host" },
+  { label: "FAQ", href: "#faq" },
+];
+
+const aboutPhotos = [
+  {
+    src: photoLaptopTrio,
+    alt: "Three teens leaning in around their laptops, working through a project together at Counterspell Ottawa",
+  },
+  {
+    src: photoLaptopFriends,
+    alt: "Two teens sitting together in a booth with their laptops at Counterspell Ottawa",
+  },
+];
+
+const steps = [
+  {
+    text: "Sign up for a Cocoa event near you!",
+    photo: {
+      src: photoTableChat,
+      alt: "Teens chatting and working around a table of laptops and snacks at a Hack Club event",
+    },
+  },
+  {
+    text: "Bring your friends along (or make new ones on the day)!",
+    photo: {
+      src: photoCodingGroup,
+      alt: "A group of smiling teens coding side by side on their laptops",
+    },
+  },
+  {
+    text: "Learn from our workshops, enjoy free food, snacks and merch!",
+    photo: {
+      src: photoWhiteboardWorkshop,
+      alt: "Two teens leading a workshop, one speaking into a microphone while the other writes on a whiteboard",
+    },
+  },
+  {
+    text: "Build your own customisable corner of the internet, and share with the world!",
+    photo: {
+      src: photoBuildingGroup,
+      alt: "A table of teens building their projects on laptops at Counterspell Ottawa",
+    },
+  },
+];
+
+// Answers are trusted HTML written here, so they can include links
+const faqColumns = [
+  [
+    {
+      question: "What is Cocoa?",
+      answer:
+        "Cocoa is a beginner friendly in-person event running in 20+ cities across the US and Canada. Teens come together, build lifelong friendships, and make their first website together, with the help of our workshops, resources, and mentors!",
+    },
+    {
+      question: "Who can come?",
+      answer:
+        "Any teen aged between 13 and 18, no prior experience required! You don’t need to be a member of Hack Club, or belong to one of our coding clubs!",
+    },
+    {
+      question: "Is it really free?",
+      answer:
+        "Yes! Hack Club is a 501(c)(3) nonprofit that helps teens build real, technical projects at no cost! Food, snacks, merch, and good vibes are all included!",
+    },
+    {
+      question: "I’ve never coded before, is this event for me?",
+      answer:
+        "Yes! Cocoa is designed and targeted for beginners! We’ll have workshops on the day, designed to help you through your first coding project - a personal website. Our friendly event organisers will also be on hand to help answer questions, and mentor you throughout the day!",
+    },
+    {
+      question: "What will I make?",
+      answer:
+        "By the end of Cocoa, you will have designed and built your first personal website, published on the internet for all to see!",
+    },
+    {
+      question: "What should I bring with me?",
+      answer:
+        "You’ll need to bring a Laptop, charger, and of course, yourself! We’ll bring the food, snacks, merch, and good vibes! Please note, we are unable to loan any equipment on the day, so make sure you bring everything you’ll need!",
+    },
+    {
+      question: "Can I work in a team?",
+      answer:
+        "Cocoa will run a little differently to previous satellite events by Hack Club. Personal websites are personal by their very nature, and everyone will make their own website!",
+    },
+    {
+      question: "Where are the events running?",
+      answer:
+        'Cocoa is running across 20+ cities across the US and Canada, <a href="#map">scroll up to see the map</a> of where all our events are located!',
+    },
+    {
+      question: "How do I signup?",
+      answer:
+        '<a href="#email">Sign up with your email</a> on the Cocoa website (you’re already here!), then pick the event that’s closest to you!',
+    },
+  ],
+  [
+    {
+      question: "What if my parents are worried?",
+      // TODO: link "parents guide" once the guide has a URL
+      answer:
+        'We’re happy to help! We understand that parents and guardians will have many questions about Cocoa, and we’d love to help answer them! We have a parents guide, and if your parent or guardian can’t find the answer to their question, or just wants to speak to an adult, they are more than welcome to <a href="mailto:cocoa@hackclub.com">drop us an email</a> and we’ll get in touch!',
+    },
+    {
+      question: "Can I organise a Cocoa event?",
+      answer:
+        "Anyone in the US and Canada can apply to organize a Cocoa event! Events and their point of contact will be handpicked from the pool of applications, with priority given to teams with past experience running events or building personal websites.<br /><br />Never ran an event before? We’re looking for enthusiasm above all else, so please still apply!",
+    },
+    {
+      question: "Why should I organize an event?",
+      answer:
+        "Cocoa gives you a unique opportunity to make a difference in your community, and help introduce people to the magic of Hack Club and learning how to code. Leading an event is hard, but we’re here to help support and guide you throughout the process!",
+    },
+    {
+      question: "What is the timeline for organizing?",
+      answer:
+        "You’ll get approximately two months to plan your event, starting from when events are confirmed on the 9th of November 2026, to the event running between the 16th and 17th of January in 2027.",
+    },
+    {
+      question: "Can I earn volunteering hours?",
+      answer:
+        "Many schools across the country accept the hours spent organizing events as community service! We’re happy to provide documentation if your school needs it!",
+    },
+    {
+      question: "Can I join an existing organizing team?",
+      answer:
+        "Once we’ve hand picked our events and points of contacts (POCs), you are welcome to reach out directly to the POC for the event’s organizing team to ask to join!",
+    },
+    {
+      question: "How is my event funded?",
+      answer:
+        "Funding is released once you’ve reached 25 signups and confirmed your event’s venue. Funding is paid into your event’s HCB account per signup automatically from then on!",
+    },
+    {
+      question: "I still have questions!",
+      answer:
+        'Feel free to drop any questions in #cocoa on the <a href="https://hackclub.com/slack">Hack Club Slack</a>, #cocoa-organisers for event orgs, or email us at <a href="mailto:cocoa@hackclub.com">cocoa@hackclub.com</a>!',
+    },
+  ],
+];
+
+// The showcase windows: each is a pastel, so this section breaks up the brown cards around it.
+// `age` shows next to the handle
+const sites = [
+  {
+    handle: "@bowl",
+    age: "16",
+    href: "https://spwrench.ca/",
+    address: "spwrench.ca",
+    screenshot: siteSpwrench,
+    alt: "bowl’s website: bold white text in dashed boxes on black, about living in Ontario, a homemade keyboard and a Raspberry Pi server",
+    fill: "fill-pastel-blue-300",
+  },
+  {
+    handle: "@partavocado",
+    age: "15",
+    // From their GitHub profile; the screenshot didn't show the address
+    href: "https://partavocado.cc/",
+    address: "partavocado.cc",
+    screenshot: sitePartavocado,
+    alt: "partavocado’s website: “james lin/” in monospace on charcoal, with a file-tree menu of about, projects, posts, papers and resume",
+    fill: "fill-pastel-pink-300",
+  },
+  {
+    handle: "@neven",
+    age: "13",
+    href: "https://hex4.xyz/",
+    address: "hex4.xyz",
+    screenshot: siteHex4,
+    alt: "neven’s website: a glassy card saying “hey! i’m hex4. welcome to my little corner of the internet.” over dark purple waves",
+    fill: "fill-pastel-yellow-300",
+  },
+];
+
+const events = [
+  {
+    name: "Scrapyard",
+    href: "https://scrapyard.hackclub.com",
+    text: "Build wacky stuff, get wacky prizes! In-person hackathon in 70+ cities",
+    photo: scrapyard,
+    alt: "Teens laughing around a table of laptops and snacks at Scrapyard Busan",
+  },
+  {
+    name: "Daydream",
+    href: "https://daydream.hackclub.com",
+    text: "Student led game jams in 200 cities globally, from London to NYC to Sydney!",
+    photo: daydream,
+    alt: "A big group of grinning teens squeezed into a selfie, throwing peace signs, at Daydream Columbus",
+  },
+  {
+    name: "Campfire",
+    href: "https://campfire.hackclub.com",
+    text: "Our largest game yet! 10k teens, 1 weekend, making games at the same time!",
+    photo: campfire,
+    alt: "Teens holding up their new tote bags around a busy table of laptops at Campfire Belgrade",
+  },
+];
+---
+
+<Layout>
+  <SiteBackground>
+    <div
+      class="mx-auto flex min-h-svh max-w-page flex-col gap-[6vh] px-gutter py-[4vh]"
+    >
+      <header
+        class="flex flex-col-reverse items-center gap-[3vh] lg:flex-row lg:items-start lg:justify-between"
+      >
+        <h1 class="w-4/5 max-w-sm lg:mt-[5vh] lg:w-[min(calc(31*var(--page-vw)),63vh)] lg:max-w-none">
+          <a href="/">
+            <Image src={logo} alt="Hack Club Cocoa" loading="eager" fetchpriority="high" class="h-auto w-full" />
+          </a>
+        </h1>
+
+        {/* The links sit centred on the painted cloud: from lg the list is exactly as wide as
+            the cloud and ends where it does (hence the negative margin, which cancels the
+            page gutter), and it drops to the cloud's middle. See --cloud-* in global.css. */}
+        <nav>
+          <ul
+            class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)]"
+          >
+            {
+              navLinks.map(({ label, href }) => (
+                <li>
+                  <a href={href} class="transition-colors hover:text-chocolate-700">
+                    {label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </header>
+
+      <main
+        class="flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left"
+      >
+        <section class="flex flex-col items-center gap-[4vh] lg:items-start">
+          <h2 class="font-display text-hero leading-tight">
+            Build your first personal website!
+          </h2>
+
+          <p
+            class="flex flex-wrap items-center justify-center gap-x-[0.75em] gap-y-1 text-hero-sub font-medium text-chocolate-500 lg:justify-start"
+          >
+            <span>Jan 16th–17th, 2027</span>
+            <svg
+              viewBox="0 0 24 24"
+              class="size-[1em]"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 2C12 8 16 12 22 12C16 12 12 16 12 22C12 16 8 12 2 12C8 12 12 8 12 2Z" />
+            </svg>
+            <span>US and Canada</span>
+          </p>
+
+          {/* Hands the email to the host application, prefilled as ?email=… */}
+          <form
+            method="get"
+            action="https://forms.hackclub.com/run-a-cocoa"
+            class="relative isolate flex w-full max-w-[24em] items-center gap-2 p-[0.45em] pl-[1.1em] text-cta font-semibold"
+          >
+            {/* rx matches half the form's height, giving a pill shape */}
+            <Outline class="[rx:1.65em] [stroke-width:0.25em]" />
+            <label for="email" class="sr-only">Email address</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              placeholder="cocoa@hackclub.com"
+              class="min-w-0 flex-1 bg-transparent text-white placeholder:text-white/60 focus:outline-none"
+            />
+            <button
+              type="submit"
+              class="btn btn-primary shrink-0 px-[0.75em] py-[0.3em]"
+            >
+              Apply to host!
+            </button>
+          </form>
+        </section>
+
+        <figure id="map" class="relative w-full max-w-md lg:w-[min(calc(27*var(--page-vw)),55vh)] lg:max-w-none lg:shrink-0">
+          <DrawnArrow
+            lines={mapArrow}
+            strokeWidth={5}
+            seed={200}
+            width={300}
+            height={120}
+            class="absolute right-full bottom-[17%] mr-[18%] hidden w-[58%] text-chocolate-500 lg:block"
+          />
+
+          <EventMap class="w-full" />
+        </figure>
+      </main>
+    </div>
+
+    <section id="about" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <div
+        class="mx-auto flex max-w-2xl flex-col items-center gap-[6vh] lg:max-w-none lg:flex-row lg:items-end lg:justify-between lg:gap-[4cqw]"
+      >
+        <div class="flex w-full flex-col items-start gap-[6vh] lg:w-[54%] lg:gap-[5cqw]">
+          <Card class="w-full lg:w-[92%]" data-reveal>
+            <h2 class="mb-[0.75em] font-display text-card-title leading-tight">What’s Cocoa?</h2>
+            <p class="text-card-body leading-snug">
+              Learn how to build your first cosy corner of the internet! Come along to one of our 20+
+              website jams across the US and Canada, and we’ll show you how! Make lifelong friends on
+              the day, and invite your own to pop along too!
+            </p>
+          </Card>
+
+          <div class="grid w-full grid-cols-2 items-center gap-[4cqw] lg:gap-[3cqw]">
+            {
+              aboutPhotos.map((photo, i) => (
+                <WobblyImage
+                  {...photo}
+                  frameWidth={400}
+                  radius={30}
+                  strokeWidth={6}
+                  seed={250 + i}
+                  class:list={["w-full", i % 2 ? "photo-tilt-right" : "photo-tilt-left"]}
+                  data-reveal
+                />
+              ))
+            }
+          </div>
+        </div>
+
+        <Card class="w-full lg:top-[3cqw] lg:w-[39%]" data-reveal>
+          <h2 class="mb-[0.75em] font-display text-card-title leading-tight">
+            What’s a personal website?
+          </h2>
+          <p class="text-card-body leading-snug">
+            Personal websites are special, they’re your customisable corner of the internet!
+          </p>
+          <p class="mt-[1.3em] text-card-body leading-snug">
+            They are super easy to learn how to make. Never coded before? Not a designer? Not a clue
+            where to get started? No worries, we’ll help you learn how!
+          </p>
+        </Card>
+      </div>
+    </section>
+
+    <section id="get-involved" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <div class="mx-auto flex max-w-2xl items-start lg:max-w-none">
+        <Card class="w-full lg:w-[56%]" data-reveal>
+          <h2 class="font-display text-section-title leading-tight">
+            Here’s how you can get involved!
+          </h2>
+        </Card>
+
+        <DrawnArrow
+          lines={stepsArrow}
+          strokeWidth={7}
+          seed={300}
+          width={200}
+          height={200}
+          class="mt-[2.5cqw] ml-[7%] hidden w-[10%] text-chocolate-700 lg:block"
+        />
+      </div>
+
+      {/* Steps zigzag on desktop: odd steps swap columns, and dense packing fills the gaps */}
+      <div
+        class="mx-auto mt-[6vh] grid max-w-xl grid-cols-1 items-center gap-[4vh] lg:mt-[3cqw] lg:w-[66%] lg:max-w-none lg:grid-flow-row-dense lg:grid-cols-2 lg:gap-x-[5cqw] lg:gap-y-[1cqw]"
+      >
+        {
+          steps.map(({ text, photo }, i) => (
+            <>
+              <Card class={i % 2 === 1 ? "lg:col-start-2" : undefined} data-reveal>
+                <h3 class="mb-[0.6em] font-display text-card-title leading-tight">Step {i + 1}</h3>
+                <p class="text-card-body leading-snug">{text}</p>
+              </Card>
+              <WobblyImage
+                {...photo}
+                frameWidth={400}
+                radius={30}
+                strokeWidth={6}
+                seed={310 + i}
+                class:list={["mx-auto w-4/5 lg:w-[78%]", i % 2 === 1 && "lg:col-start-1", i % 2 ? "photo-tilt-right" : "photo-tilt-left"]}
+                data-reveal
+              />
+            </>
+          ))
+        }
+      </div>
+    </section>
+
+    {/*
+      Real personal websites, each in a hand-drawn browser window. The heading and windows are
+      pastel rather than brown, and the windows sit at slight angles like pinned-up pictures.
+    */}
+    <section id="showcase" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <div class="mx-auto flex max-w-2xl items-start justify-center gap-[3cqw] lg:max-w-none">
+        <div
+          class="relative isolate w-full px-[clamp(1rem,2cqw,2.5rem)] py-[clamp(1rem,2.4cqw,3rem)] text-center text-chocolate-700 lg:w-fit lg:px-[3cqw]"
+          data-reveal
+        >
+          <Outline
+            fill="fill-pastel-yellow-300"
+            class="[rx:clamp(1rem,1.7cqw,2rem)] [stroke-width:clamp(5px,0.6cqw,10px)]"
+          />
+          <h2 class="font-display text-section-title leading-tight lg:whitespace-nowrap">
+            This is what you can learn to make!
+          </h2>
+        </div>
+        <DrawnArrow
+          lines={showcaseArrow}
+          strokeWidth={6}
+          seed={600}
+          width={300}
+          height={190}
+          class="mt-[3cqw] hidden w-[13%] text-chocolate-700 lg:block"
+        />
+      </div>
+
+      <ul
+        class="mx-auto mt-[6vh] grid max-w-md grid-cols-1 gap-[6vh] md:max-w-none md:grid-cols-3 md:items-start md:gap-[3cqw] lg:mt-[4cqw] lg:w-[92%]"
+      >
+        {
+          sites.map(({ handle, age, href, address, screenshot, alt, fill }, i) => (
+            <li
+              data-reveal
+              class:list={[
+                ["md:-rotate-[1.5deg]", "md:mt-[4cqw] md:rotate-1", "md:-rotate-1"][i],
+              ]}
+            >
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener"
+                class="group block rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+              >
+                <SiteWindow src={screenshot} alt={alt} address={address} fill={fill} seed={610 + i * 10} class="w-full" />
+                <p class="relative isolate mx-auto mt-[1.2em] w-fit px-[0.9em] py-[0.25em] font-display text-card-title text-chocolate-700">
+                  <Outline fill={fill} class="[rx:0.8em] [stroke-width:clamp(4px,0.4cqw,6px)]" />
+                  {handle}
+                  <span class="font-sans font-semibold">, {age}</span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="past-events" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <div class="mx-auto flex max-w-2xl items-start justify-end lg:max-w-none">
+        <DrawnArrow
+          lines={eventsArrow}
+          strokeWidth={6}
+          seed={400}
+          width={320}
+          height={190}
+          class="mt-[3cqw] mr-[3cqw] hidden w-[18%] text-chocolate-700 lg:block"
+        />
+
+        <Card class="w-full lg:w-[64%]" data-reveal>
+          <h2 class="font-display text-card-heading leading-snug">
+            Hack Club has helped teens organize hundreds of events globally! Check out some past
+            events
+          </h2>
+        </Card>
+      </div>
+
+      <ul
+        class="mx-auto mt-[6vh] grid max-w-md grid-cols-1 gap-[4vh] md:max-w-none md:grid-cols-3 md:gap-[3.5cqw] lg:mt-[4cqw] lg:w-[88%]"
+      >
+        {
+          events.map(({ name, href, text, photo, alt }, i) => (
+            <li data-reveal>
+              <a
+                href={href}
+                class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+              >
+                <Card class="flex h-full flex-col items-center gap-[0.9em] text-center text-card-body">
+                  <h3 class="font-display text-card-heading leading-tight">{name}</h3>
+                  <WobblyImage
+                    src={photo}
+                    alt={alt}
+                    frameWidth={374}
+                    radius={30}
+                    strokeWidth={6}
+                    seed={500 + i}
+                    class="w-[85%]"
+                  />
+                  <p class="leading-snug">{text}</p>
+                </Card>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="faq" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      {/* Orpheus sits in the empty space beside the heading, hugging his cocoa. Decorative, so
+          he's hidden from screen readers, and he only appears once there's room for him. */}
+      <div class="relative">
+        <Card class="mx-auto w-full max-w-2xl text-center lg:w-[40%] lg:max-w-none" data-reveal>
+          <h2 class="font-display text-card-heading leading-tight">Frequently Asked Questions</h2>
+        </Card>
+
+        <Image
+          src={orpheusSticker}
+          alt=""
+          aria-hidden="true"
+          width={560}
+          class="pointer-events-none absolute top-1/2 left-[72%] hidden w-[13%] -translate-y-1/2 -rotate-[4deg] lg:block"
+          data-reveal
+        />
+      </div>
+
+      {/*
+        Separate column stacks, so opening a question only moves the ones below it. Each outline
+        sits outside its <details>, which hides everything but the summary while closed. Sharing
+        a name makes them one accordion across both columns: opening one closes the others.
+      */}
+      <div
+        class="mx-auto mt-[6vh] flex max-w-2xl flex-col gap-[clamp(1rem,3.7cqw,4rem)] lg:mt-[7cqw] lg:w-[93%] lg:max-w-none lg:flex-row lg:items-start lg:gap-x-[7cqw]"
+      >
+        {
+          faqColumns.map((faqs) => (
+            <div class="flex flex-1 flex-col gap-[clamp(1rem,3.7cqw,4rem)]">
+              {faqs.map(({ question, answer }) => (
+                <div class="relative isolate text-card-body text-white" data-reveal>
+                  <Outline class="[rx:clamp(1rem,1.5cqw,1.75rem)] [stroke-width:clamp(5px,0.4cqw,8px)]" />
+                  <details name="faq" class="group collapse rounded-[clamp(1rem,1.5cqw,1.75rem)]">
+                    <summary class="collapse-title flex list-none items-center justify-between gap-[1em] px-[clamp(1rem,1.6cqw,2rem)] py-[clamp(0.75rem,1.5cqw,1.75rem)] leading-snug focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                      <span class="font-semibold">{question}</span>
+                      <svg
+                        viewBox="0 0 24 24"
+                        class="size-[1em] shrink-0 transition-transform duration-300 ease-bounce group-open:rotate-180"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 5H21L12 20Z" />
+                      </svg>
+                    </summary>
+                    <p
+                      class="collapse-content motion-safe:group-open:animate-answer-in px-[clamp(1rem,1.6cqw,2rem)] pb-[clamp(0.75rem,1.5cqw,1.75rem)] leading-snug [&_a]:link [&_a:hover]:text-pastel-blue-300"
+                      set:html={answer}
+                    />
+                  </details>
+                </div>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </SiteBackground>
+
+  <Footer />
+</Layout>
