@@ -1,4 +1,6 @@
 ---
+import Outline from "../../components/Outline.astro";
+
 interface Props {
   class?: string;
 }
@@ -6,111 +8,72 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 
-<div
-  data-event-map
-  class:list={["relative isolate aspect-3/2 text-chocolate-700", className]}
->
-  <div
-    data-map
-    class="webring-box absolute inset-0 overflow-hidden rounded-[28px] bg-pastel-yellow-300"
-  >
-    <a
-      class="prev"
-      href="https://tacocat991763.github.io/cocoa-webring/?action=previous"
-    >
-      <img
-        src="https://cdn.hackclub.com/01a2329b-f2dd-76fe-a203-88c09a8315a4/LeftArrow.png"
-        alt="previous"
-      />
-    </a>
-
-    <a
-      class="center-badge"
-      href="https://tacocat991763.github.io/cocoa-webring/"
-    >
-      <img
-        src="https://cdn.hackclub.com/01a2329b-f044-7d05-93c4-4078a2d06e4a/image.png"
-        alt="Cocoa Webring"
-      />
-    </a>
-
-    <a
-      class="next"
-      href="https://tacocat991763.github.io/cocoa-webring/?action=next"
-    >
-      <img
-        src="https://cdn.hackclub.com/01a2329b-f47b-7c4c-885d-98ff039b3e41/RightArrow.png"
-        alt="next"
-      />
-    </a>
-
-    <a
-      class="random-btn"
-      href="https://tacocat991763.github.io/cocoa-webring/?action=random"
-    >
-      <img
-        src="https://cdn.hackclub.com/01a2329b-f12c-7567-ba8b-ed4cef5a92a3/random.png"
-        alt="random"
-      />
-    </a>
-  </div>
+<div class:list={["surf-widget relative isolate", className]}>
+  {/* Same layout as the snippet members copy, with the site's hand-drawn outline */}
+  <Outline class="[rx:2rem] [stroke-width:8px]" />
+  <a class="cocoa-ring-home" href="/webring">
+    <img src="https://cdn.hackclub.com/01a2329b-f044-7d05-93c4-4078a2d06e4a/image.png" alt="" width="96" />
+    <span>Cocoa Webring</span>
+  </a>
+  <a class="cocoa-ring-btn" href="/webring?action=previous">← Prev</a>
+  <a class="cocoa-ring-btn" href="/webring?action=random">Random</a>
+  <a class="cocoa-ring-btn" href="/webring?action=next">Next →</a>
 </div>
 
 <style>
-  .webring-box {
+  .surf-widget {
     display: grid;
-    grid-template-columns: 28% 1fr 28%;
-    container-type: inline-size;
-    grid-template-rows: 1fr 28%;
-    grid-template-areas:
-      "prev center next"
-      "random random random";
-    align-items: center;
-    justify-items: center;
-    padding: 5% 3% 4%;
-    gap: 2% 2%;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem 0.5rem;
+    padding: 1.25rem;
   }
 
-  .webring-box a {
+  .cocoa-ring-home {
+    grid-column: 1 / -1;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
+    gap: 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    color: white;
   }
 
-  .webring-box img {
-    display: block;
-    max-width: 100%;
-    max-height: 100%;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-  .webring-box .random-btn img {
-    width: 35cqw;
-    max-width: 260px;
-    min-width: 140px;
+  .cocoa-ring-home img {
+    width: 45%;
     height: auto;
-    max-height: none;
+    border: 4px solid var(--color-chocolate-700);
+    border-radius: 50%;
+    background: var(--color-pastel-yellow-300);
   }
 
-  .prev {
-    grid-area: prev;
+  .cocoa-ring-btn {
+    padding: 0.35em 0.25em;
+    border: 2px solid var(--color-pastel-blue-700);
+    border-radius: 999px;
+    background: var(--color-pastel-blue-300);
+    color: var(--color-chocolate-700);
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
   }
 
-  .center-badge {
-    grid-area: center;
+  .surf-widget a {
+    transition: transform 0.2s var(--ease-bounce);
   }
 
-  .next {
-    grid-area: next;
+  .surf-widget a:hover,
+  .surf-widget a:focus-visible {
+    transform: translateY(-3px) rotate(-2deg);
   }
 
-  .random-btn {
-    grid-area: random;
-    width: auto;
+  .surf-widget a:focus-visible {
+    outline: 3px solid white;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .surf-widget a {
+      transition: none;
+    }
   }
 </style>
