@@ -4,4 +4,8 @@ export default [
     url: "https://screaminbanana.org",
     title: "Finn's Domain of Knowledge"
   },
+  {
+    url: "https://pax.9hou.se",
+    title: "Paxton's Center of Info"
+  },
 ];
