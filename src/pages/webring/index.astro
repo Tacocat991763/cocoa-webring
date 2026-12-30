@@ -25,7 +25,7 @@ import Footer from "../../components/Footer.astro";
 import SiteBackground from "../../components/SiteBackground.astro";
 import WobblyImage from "../../components/WobblyImage.astro";
 import DrawnArrow from "../../components/DrawnArrow.astro";
-import WebRing from "./WebRing.astro";
+import WebRing from "./_WebRing.astro";
 import SignupButton from "../../components/SignupButton.astro";
 import SignupSoonModal from "../../components/SignupSoonModal.astro";
 import { cubic, polyline } from "../../lib/wobble";
@@ -43,7 +43,9 @@ import logo from "./logo.png";
 import scrapyard from "../../assets/scrapyard.png";
 import daydream from "../../assets/daydream.jpg";
 
-// Rendered on every request (no prerender): the widget's buttons need the server
+// Built once, like the other pages: the /_image endpoint is closed in production.
+// The widget's buttons are answered by go.ts
+export const prerender = true;
 
 // TODO: the public address of this page, used by the widget members copy.
 // Nothing is served at this one right now, so set it once the site is hosted
@@ -103,9 +105,9 @@ const event = {
     <img src="https://cdn.hackclub.com/01a2329b-f044-7d05-93c4-4078a2d06e4a/image.png" alt="" width="96">
     <span>Cocoa Webring</span>
   </a>
-  <a class="cocoa-ring-btn" href="${ringUrl}?action=previous">← Prev</a>
-  <a class="cocoa-ring-btn" href="${ringUrl}?action=random">Random</a>
-  <a class="cocoa-ring-btn" href="${ringUrl}?action=next">Next →</a>
+  <a class="cocoa-ring-btn" href="${ringUrl}go?action=previous">← Prev</a>
+  <a class="cocoa-ring-btn" href="${ringUrl}go?action=random">Random</a>
+  <a class="cocoa-ring-btn" href="${ringUrl}go?action=next">Next →</a>
 </div>`,
     },
     {
@@ -239,27 +241,6 @@ const eventsArrow = [cubic([315, 50], [260, -5], [60, -10], [30, 170]), polyline
 const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264, 45], [292, 48], [285, 75])];
 
 // Seeds for this page's wobbly outlines/frames use the 700 block, so they stay unique.
-
-// ── Ring members ────────────────────────────────────────────────────
-// The widget's buttons land here with ?action=…, and the server sends the visitor on
-const action = Astro.url.searchParams.get("action");
-if (action && members.length > 0) {
-  // Which member did they come from? Browsers send at least the site's origin
-  const referrer = Astro.request.headers.get("referer") ?? "";
-  const from = URL.canParse(referrer) ? new URL(referrer).hostname : "";
-  const i = members.findIndex((m) => new URL(m.url).hostname === from);
-  const n = members.length;
-
-  let target = Math.floor(Math.random() * n);
-  if (i !== -1 && action === "next") target = (i + 1) % n;
-  else if (i !== -1 && action === "previous") target = (i - 1 + n) % n;
-  // Random should never send you back where you were
-  else if (i !== -1 && n > 1) target = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
-
-  Astro.response.headers.set("Cache-Control", "no-store");
-  return Astro.redirect(members[target].url);
-}
-
 ---
 
 <Layout title={`Cocoa ${event.city}`} description={`Build your first personal website at Cocoa ${event.city}, ${event.date}.`}>
