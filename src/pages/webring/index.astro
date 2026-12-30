@@ -16,6 +16,7 @@
   └────────────────────────────────────────────────────────────────────────────────┘
 */
 
+import members from "../../../members.js";
 import { Image } from "astro:assets";
 import Layout from "../../layouts/Layout.astro";
 import Card from "../../components/Card.astro";
@@ -24,34 +25,31 @@ import Footer from "../../components/Footer.astro";
 import SiteBackground from "../../components/SiteBackground.astro";
 import WobblyImage from "../../components/WobblyImage.astro";
 import DrawnArrow from "../../components/DrawnArrow.astro";
-import WebRing from "./WebRing.astro";
+import WebRing from "./_WebRing.astro";
 import SignupButton from "../../components/SignupButton.astro";
 import SignupSoonModal from "../../components/SignupSoonModal.astro";
 import { cubic, polyline } from "../../lib/wobble";
 import hcwebring from "./hcwebring.png"
 import hackerwr from "./hackerwr.png"
+import bucketwr from "./bucketwr.jpg"
 // ▶ TODO (optional): logo.png in this folder is the standard Cocoa logo. Leave it as
 //   it is unless your event has its own version — if it does, overwrite logo.png,
 //   keeping it in your own folder. A transparent PNG, roughly 3:1, looks best.
 //   If your logo reads differently, update its alt text where it's used below.
 import logo from "./logo.png";
 
-// ▶ TODO: replace venue.jpg in this folder with a real photo of your venue (or one
-//   from https://photos.hackclub.com). Keep it in your own folder alongside this file
-//   — overwrite venue.jpg, or add your own and point the import below at it with a
-//   "./" path. Crop to 4:3 at ~1200px wide. Astro optimises it either way.
-//   See DESIGN.md → "The hand-drawn look" for photo sizing.
-import venuePhoto from "./venue.jpg";
-
 // Past Hack Club events shown lower down — the same three as the main site. These are
 // shared across every city, so leave them as-is.
 import scrapyard from "../../assets/scrapyard.png";
 import daydream from "../../assets/daydream.jpg";
-import campfire from "../../assets/campfire.jpg";
 
-// Prerendered: a city page is static, so it's built once instead of on every request.
+// Built once, like the other pages: the /_image endpoint is closed in production.
+// The widget's buttons are answered by go.ts
 export const prerender = true;
 
+// TODO: the public address of this page, used by the widget members copy.
+// Nothing is served at this one right now, so set it once the site is hosted
+const ringUrl = "https://tacocat991763.github.io/cocoa-webring/";
 
 // ───────────────────────────────────────────────────────────────────────────
 //  EDIT EVERYTHING BELOW.  This is your event's content; the page reads from it.
@@ -80,7 +78,7 @@ const event = {
 
   // ▶ TODO: a one-line welcome for your city. Keep it warm and cosy.
   intro:
-    "What is a Web Ring? A Web Ring is a concept that was popular in the 90's and 2000's. They are a fun way to visit linked websites. (In this case, all sites made by cocoa participants)",
+    "What is a Web Ring? A Web Ring is a concept that was popular in the '90s and 2000s. They are a fun way to visit linked websites. (In this case, all sites made by Cocoa participants)",
 
   // ▶ TODO: your day's schedule. Add or remove rows freely.
   schedule: [
@@ -102,36 +100,83 @@ const event = {
       time: "Step 3",
       activity:
         "Once merged, paste this widget HTML onto your site:",
-      code: `<div class="webring-container">
-  <a href="https://tacocat991763.github.io/cocoa-webring/?action=previous"><img src="https://cdn.hackclub.com/01a2329b-f2dd-76fe-a203-88c09a8315a4/LeftArrow.png" alt="previous" width="40"></a>
-  <a href="https://tacocat991763.github.io/cocoa-webring/"><img src="https://cdn.hackclub.com/01a2329b-f044-7d05-93c4-4078a2d06e4a/image.png" alt="Cocoa Webring" width="70"></a>
-  <a href="https://tacocat991763.github.io/cocoa-webring/?action=next"><img src="https://cdn.hackclub.com/01a2329b-f47b-7c4c-885d-98ff039b3e41/RightArrow.png" alt="next" width="40"></a>
-  <a href="https://tacocat991763.github.io/cocoa-webring/?action=random"><img src="https://cdn.hackclub.com/01a2329b-f12c-7567-ba8b-ed4cef5a92a3/random.png" alt="random" width="100"></a>
+      code: `<div class="cocoa-ring">
+  <a class="cocoa-ring-home" href="${ringUrl}">
+    <img src="https://cdn.hackclub.com/01a2329b-f044-7d05-93c4-4078a2d06e4a/image.png" alt="" width="96">
+    <span>Cocoa Webring</span>
+  </a>
+  <a class="cocoa-ring-btn" href="${ringUrl}go?action=previous">← Prev</a>
+  <a class="cocoa-ring-btn" href="${ringUrl}go?action=random">Random</a>
+  <a class="cocoa-ring-btn" href="${ringUrl}go?action=next">Next →</a>
 </div>`,
     },
     {
       time: "Step 4",
       activity:
-        "Add the matching flex layout rules to your stylesheet:",
-      code: `.webring-container {
+        "Add these styles to your stylesheet:",
+      code: `.cocoa-ring {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 6px;
+  box-sizing: border-box;
+  width: 260px;
+  padding: 14px;
+  background: #b88e80;
+  border: 5px solid #5c3d31;
+  border-radius: 24px;
+  box-shadow: 0 6px 0 #5c3d31;
+  font-family: Fredoka, "Trebuchet MS", sans-serif;
+}
+
+.cocoa-ring a {
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+
+.cocoa-ring a:hover,
+.cocoa-ring a:focus-visible {
+  transform: translateY(-3px) rotate(-2deg);
+}
+
+.cocoa-ring a:focus-visible {
+  outline: 3px solid white;
+}
+
+.cocoa-ring a.cocoa-ring-home {
+  grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  background-color: #fcf2be;
-  width: 150px;
-  border-radius: 10px;
-  overflow: hidden;
+  gap: 4px;
+  color: white;
+  font-size: 22px;
+  font-weight: 700;
 }
 
-.webring-container a,
-.webring-container img {
-  display: block;
+.cocoa-ring-home img {
+  width: 96px;
+  height: 96px;
+  border: 4px solid #5c3d31;
+  border-radius: 50%;
+  background: #fdf3c1;
 }
 
-.webring-container a:last-child {
-  margin-top: -50px;
-  margin-bottom: -40px;
+.cocoa-ring a.cocoa-ring-btn {
+  padding: 6px 2px;
+  border: 2px solid #819598;
+  border-radius: 999px;
+  background: #c4dfe4;
+  color: #5c3d31;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cocoa-ring a {
+    transition: none;
+  }
 }`,
     },
   ],
@@ -146,7 +191,7 @@ const event = {
     {
       question: "How Do I Join?",
       answer:
-        'See the instructions above to add the code to your site! If you need help, ask an Org at your event, or reach out in #cocoa-webring on Slack.',
+        'See the instructions above to add the code to your site! If you need help, ask an organizer at your event, or reach out in #cocoa-webring on Slack.',
     },
     {
       question: "But I want to see other sites",
@@ -169,21 +214,23 @@ const pastEvents = [
   {
     name: "Hack Club Web Ring",
     href: "https://webring.hackclub.com",
-    text: "A Hack Club ran webring with other Hack Cluber's sites!",
+    text: "A Hack Club-run webring with other Hack Clubbers' sites!",
     photo: hcwebring,
+    alt: "Screenshot of the Hack Club Web Ring site",
   },
   {
     name: "Hacker Webring",
     href: "https://ring.acab.dev/",
     text: "A Webring connecting sites from hackers, creators, and artists!",
     photo: hackerwr,
+    alt: "Screenshot of the Hacker Webring site",
   },
   {
-    name: "Campfire",
-    href: "https://campfire.hackclub.com",
-    text: "Our largest game yet! 10k teens, 1 weekend, making games at the same time!",
-    photo: campfire,
-    alt: "Teens holding up their new tote bags around a busy table of laptops at Campfire Belgrade",
+    name: "Bucket Webring",
+    href: "https://webring.bucketfish.me",
+    text: "A webring by a Hack Clubber, for cool people who like to make things!",
+    photo: bucketwr,
+    alt: "Screenshot of the bucket webring site",
   },
 ];
 
@@ -226,7 +273,7 @@ const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264,
         </nav>
       </header>
 
-      <main class="flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left">
+      <main class="flex flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left">
         <section class="flex flex-col items-center gap-[4vh] lg:items-start">
           <h2 class="max-w-[20ch] font-display text-hero leading-tight text-balance">
             Explore the sites from Cocoa!
@@ -244,8 +291,10 @@ const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264,
           {/* "Surf the Ring!" label + a hand-drawn arrow curving into the map.
               Hidden below lg, like the site's other arrows (see DESIGN.md). */}
           <div class="absolute right-full bottom-[18%] mr-[3%] hidden w-[66%] text-chocolate-500 lg:block">
-            <p class="-rotate-[6deg] text-center font-display text-[clamp(1rem,calc(1.5*var(--page-vw)),1.875rem)] leading-tight">
-              Surf the Ring!
+            {/* The paragraph is only as wide as "the", centred on the arrow's start (2% across);
+                the other words hang off each side. */}
+            <p class="relative ml-[2%] w-max -translate-x-1/2 -rotate-[6deg] whitespace-nowrap font-display text-[clamp(1.125rem,calc(1.75*var(--page-vw)),2.2rem)] leading-tight">
+              <span class="absolute right-full">Surf&nbsp;</span>the<span class="absolute left-full">&nbsp;Ring!</span>
             </p>
             <DrawnArrow
               lines={mapArrow}
@@ -267,8 +316,8 @@ const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264,
 
     {/* ───────────────────────── ABOUT ───────────────────────── */}
     <section id="about" class="@container mx-auto max-w-page px-gutter py-[6vh]">
-      <div class="mx-auto flex max-w-2xl flex-col items-center gap-[6vh] lg:max-w-none lg:flex-row lg:items-center lg:justify-between lg:gap-[4cqw]">
-        <div class="flex w-full flex-col gap-[6vh] lg:w-[54%] lg:gap-[5cqw]">
+      <div class="mx-auto flex max-w-2xl flex-col items-center lg:max-w-3xl">
+        <div class="flex w-full flex-col gap-[6vh] lg:gap-[5cqw]">
           <Card data-reveal>
             <h2 class="mb-[0.75em] font-display text-card-title leading-tight">What's Cocoa?</h2>
             <p class="text-card-body leading-snug">
@@ -283,18 +332,6 @@ const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264,
             <p class="text-card-body leading-snug">{event.intro}</p>
           </Card>
         </div>
-
-        {/* ▶ TODO: swap for a photo that fits your city. */}
-        <WobblyImage
-          src={venuePhoto}
-          alt="Two teens leaning over a laptop together at a busy table of snacks and drinks, with more people working in the bright room behind them"
-          frameWidth={400}
-          radius={30}
-          strokeWidth={6}
-          seed={720}
-          class="w-full max-w-md lg:w-[39%] lg:max-w-none photo-tilt-right"
-          data-reveal
-        />
       </div>
     </section>
 
@@ -321,9 +358,11 @@ const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264,
                   set:html={activity}
                 />
                 {code && (
-                  <pre class="overflow-x-auto rounded-xl bg-black/30 p-3 text-left font-mono text-xs leading-relaxed text-pastel-blue-300 sm:text-sm">
-                    <code>{code}</code>
-                  </pre>
+                  <div>
+                    <button type="button" data-copy class="btn btn-primary mb-2 ml-auto flex text-sm font-semibold" aria-live="polite">Copy</button>
+                    {/* Kept on one line: whitespace inside <pre> shows up on the page */}
+                    <pre class="overflow-x-auto rounded-xl bg-black/30 p-3 text-left font-mono text-xs leading-relaxed text-pastel-blue-300 sm:text-sm"><code>{code}</code></pre>
+                  </div>
                 )}
               </div>
             </li>
@@ -342,9 +381,21 @@ const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264,
         id="members-list"
         class="mx-auto mt-[6vh] grid max-w-2xl grid-cols-1 gap-[clamp(1rem,2cqw,1.5rem)] sm:grid-cols-2 lg:mt-[4cqw] lg:w-[70%] lg:max-w-none"
       >
-        <li class="col-span-full text-center text-card-body text-chocolate-500">
-          Loading members...
-        </li>
+        {
+          members.length === 0 ? (
+            <li class="col-span-full text-center text-card-body text-chocolate-500">No members yet. Be the first!</li>
+          ) : (
+            members.map((m) => (
+              <li class="rounded-[clamp(1rem,1.5cqw,1.75rem)] bg-chocolate-700 px-[clamp(1.25rem,2cqw,2rem)] py-[clamp(0.9rem,1.5cqw,1.5rem)] text-white transition-transform duration-200 hover:scale-[1.01]">
+                <a href={m.url} target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-3 font-display text-card-title leading-tight">
+                  <span class="truncate">{m.title}</span>
+                  <span aria-hidden="true" class="shrink-0">→</span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))
+          )
+        }
       </ul>
     </section>
 
@@ -434,77 +485,29 @@ const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264,
         }
       </div>
     </section>
+
+    {/* ───────────────────────── CREDITS ───────────────────────── */}
+    <section id="credits" class="@container mx-auto max-w-page px-gutter py-[4vh]">
+      <Card class="mx-auto w-fit text-center" data-reveal>
+        <h2 class="font-display text-card-title leading-tight">Credits</h2>
+        <p class="mt-[0.3em] text-card-body leading-snug">Made by @screaminbanana and @Paxton</p>
+      </Card>
+    </section>
   </SiteBackground>
-
-
   <Footer />
-
-  <Footer />
-
-    <Footer />
-
-    <Footer />
 
   <script is:inline>
-    async function initWebring() {
-      const list = document.getElementById("members-list");
-
-      try {
-        const res = await fetch(
-          "https://raw.githubusercontent.com/Tacocat991763/cocoa-webring/refs/heads/main/members.js"
-        );
-        const code = await res.text();
-
-        // Extract the `members` array from members.js
-        const members = new Function(`${code}; return members;`)();
-
-        if (!Array.isArray(members)) return;
-
-        // 1. Render each member into #members-list
-        if (list) {
-          list.innerHTML = "";
-          for (const m of members) {
-            const li = document.createElement("li");
-            li.className =
-              "rounded-[clamp(1rem,1.5cqw,1.75rem)] bg-chocolate-700 px-[clamp(1.25rem,2cqw,2rem)] py-[clamp(0.9rem,1.5cqw,1.5rem)] text-white transition-transform duration-200 hover:scale-[1.01]";
-            li.innerHTML = `
-              <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-3 font-display text-card-title leading-tight">
-                <span class="truncate">${m.title}</span>
-                <span aria-hidden="true" class="shrink-0">→</span>
-              </a>
-            `;
-            list.appendChild(li);
-          }
+    for (const button of document.querySelectorAll("[data-copy]")) {
+      button.addEventListener("click", async () => {
+        const code = button.parentElement.querySelector("code").textContent;
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = "Copied!";
+        } catch {
+          button.textContent = "Couldn't copy";
         }
-
-        // 2. Handle ?action=next / previous / random redirects
-        const action = new URLSearchParams(location.search).get("action");
-        if (!action || members.length === 0) return;
-
-        const from = document.referrer ? new URL(document.referrer).hostname : "";
-        const i = members.findIndex((m) => from && new URL(m.url).hostname === from);
-
-        let target;
-        if (i === -1) {
-          target = Math.floor(Math.random() * members.length);
-        } else if (action === "next") {
-          target = (i + 1) % members.length;
-        } else if (action === "previous") {
-          target = (i - 1 + members.length) % members.length;
-        } else {
-          target = i;
-          if (members.length > 1) {
-            while (target === i) target = Math.floor(Math.random() * members.length);
-          }
-        }
-        location.replace(members[target].url);
-      } catch (err) {
-        if (list) {
-          list.innerHTML = `<li class="col-span-full text-center text-card-body text-chocolate-500">Could not load members.</li>`;
-        }
-      }
+        setTimeout(() => (button.textContent = "Copy"), 2000);
+      });
     }
-
-    initWebring();
   </script>
 </Layout>
