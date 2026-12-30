@@ -6,6 +6,6 @@ export default [
   },
   {
     url: "https://pax.9hou.se",
-    title: "Paxton's Center of Info"
+    title: "Paxton's Site"
   },
 ];
